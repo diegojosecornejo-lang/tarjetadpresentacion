@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Diego Cornejo — Estratega de Comunicaciones, Marca & Growth</title>
+
+  <!-- Tipografía oficial: Poppins como protagonista -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: '#161618',
+            hueso: '#F7F5F2',
+            terracota: '#E84E27',
+            terracotaDeep: '#C23B19',
+            pizarra: '#5A5D66',
+            arena: '#E5DFD7',
+          },
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background-color: #161618;
+      color: #F7F5F2;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Escenario fijo sin scroll vertical ni 3D problemático en iframes */
+    .card-stage {
+      overflow: hidden;
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Transición plana instantánea y limpia: 100% libre de efecto espejo en Safari / Google Sites */
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transition:
+        opacity 0.24s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-front {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    .card-back {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      z-index: 1;
+    }
+
+    .card-flipper.is-flipped .card-front {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      z-index: 1;
+    }
+
+    .card-flipper.is-flipped .card-back {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    /* Animación de trazos Bézier continuos */
+    .bezier-path {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+    }
+
+    .is-playing .bezier-front-top {
+      animation: drawBezier 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .is-playing .bezier-front-bottom {
+      animation: drawBezier 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    /* Animación de los trazos del reverso cuando se gira */
+    .is-flipped .bezier-back-top {
+      animation: drawBezier 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    .is-flipped .bezier-back-bottom {
+      animation: drawBezier 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+    }
+
+    @keyframes drawBezier {
+      0% {
+        stroke-dashoffset: 1200;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Revelado escalonado del anverso */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .is-playing .reveal-1 {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+    .is-playing .reveal-2 {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    }
+    .is-playing .reveal-3 {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
+    }
+    .is-playing .reveal-4 {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Bandera de El Salvador ondeando suavemente */
+    @keyframes flagWave {
+      0%, 100% {
+        transform: perspective(120px) rotateY(0deg) skewY(0deg);
+      }
+      25% {
+        transform: perspective(120px) rotateY(14deg) skewY(-2deg);
+      }
+      50% {
+        transform: perspective(120px) rotateY(0deg) skewY(1.5deg);
+      }
+      75% {
+        transform: perspective(120px) rotateY(-14deg) skewY(-1.5deg);
+      }
+    }
+
+    .sv-flag-wave {
+      display: inline-block;
+      transform-origin: left center;
+      animation: flagWave 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center w-full h-[100dvh] bg-[#0e0e10] sm:p-4 overflow-hidden">
+
+  <main class="relative w-full h-full sm:w-[410px] sm:h-[760px] sm:max-h-[94dvh] card-stage">
+    <!-- Botón discreto para repetir intro -->
+    <button
+      id="replay-btn"
+      type="button"
+      title="Repetir animación de apertura"
+      class="fixed sm:absolute top-3 left-3 z-30 font-semibold text-[10px] tracking-[0.04em] uppercase px-2.5 py-1 rounded-[5px] bg-carbon/85 text-arena/90 border border-arena/20 hover:border-terracota hover:text-terracota transition-colors cursor-pointer backdrop-blur-[2px]"
+    >
+      ↻ Intro
+    </button>
+
+    <div id="card-flipper" class="card-flipper is-playing">
+
+      <!-- =========================================================
+           ANVERSO (Carbón Ejecutivo #161618)
+           ========================================================= -->
+      <section class="card-face card-front bg-carbon text-hueso sm:rounded-[10px] sm:border sm:border-arena/15 flex flex-col justify-between p-5 pt-4 pb-4 relative">
+
+        <!-- Curva Bézier Superior con colocho (aislada arriba para NO tocar "Growth") -->
+        <svg
+          class="absolute top-0 left-0 w-full h-[135px] pointer-events-none z-0"
+          viewBox="0 0 410 135"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            class="bezier-path bezier-front-top"
+            d="M -18 52 C 35 18, 88 24, 108 56 C 124 80, 92 98, 82 74 C 72 50, 108 26, 175 48 C 245 70, 325 34, 428 22"
+            stroke="#E84E27"
+            stroke-width="6.5"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <!-- Barra superior derecha: Botón Girar -->
+        <header class="relative z-10 flex items-center justify-end pt-0.5">
+          <button
+            type="button"
+            data-flip-trigger
+            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.03em] text-hueso bg-white/[0.06] hover:bg-terracota px-3 py-1.5 rounded-[5px] border border-arena/20 hover:border-terracota transition-colors cursor-pointer"
+          >
+            <span>Ver reverso · QR</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </header>
+
+        <!-- Bloque Identidad Central -->
+        <div class="relative z-10 flex flex-col items-center text-center mt-6">
+          <!-- Retrato editorial -->
+          <div class="reveal-item reveal-1 relative mb-3.5">
+            <div class="w-[104px] h-[104px] rounded-full p-[3px] bg-terracota">
+              <div class="w-full h-full rounded-full overflow-hidden bg-hueso">
+                <img
+                  src="2afed99f.jpeg"
+                  onerror="this.onerror=null;this.src='https://placehold.co/240x240/F7F5F2/161618?text=DC';"
+                  alt="Diego Cornejo"
+                  class="w-full h-full object-cover object-top scale-105"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Nombre y Titular -->
+          <div class="reveal-item reveal-2 w-full">
+            <h1 class="font-bold text-[26px] leading-[1.1] tracking-[-0.02em] text-hueso">
+              Diego Cornejo
+            </h1>
+            <p class="mt-1.5 font-semibold text-[13px] leading-[1.35] text-terracota">
+              Estratega de Comunicaciones, Marca &amp; Growth
+            </p>
+            <div class="w-11 h-[2.5px] bg-terracota mx-auto my-2.5 rounded-full"></div>
+          </div>
+
+          <!-- Propuesta de valor + Ubicación con bandera ondeando -->
+          <div class="reveal-item reveal-3 w-full px-1">
+            <p class="font-normal text-[12.5px] leading-[1.52] text-arena/90">
+              Storytelling enfocado a resultados comerciales. Estrategia multiplataforma, dirección creativa y adquisición B2B/B2C.
+            </p>
+
+            <!-- Ubicación con Bandera de El Salvador ondeando -->
+            <div class="mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-hueso/90">
+              <span class="sv-flag-wave inline-flex items-center" aria-label="Bandera de El Salvador">
+                <svg class="w-[18px] h-[12px] rounded-[1.5px] overflow-hidden" viewBox="0 0 27 18" fill="none">
+                  <rect width="27" height="6" y="0" fill="#0F47AF" />
+                  <rect width="27" height="6" y="6" fill="#FFFFFF" />
+                  <rect width="27" height="6" y="12" fill="#0F47AF" />
+                  <polygon points="13.5,7.2 14.9,9.8 12.1,9.8" fill="#C8A415" />
+                  <circle cx="13.5" cy="9" r="1.7" stroke="#2E7D32" stroke-width="0.6" fill="none" />
+                </svg>
+              </span>
+              <span>San Salvador, El Salvador</span>
+            </div>
+
+            <!-- Disponible remoto internacional en 1 sola línea -->
+            <p class="mt-1 text-[11px] font-medium tracking-[0.02em] text-arena/75 whitespace-nowrap">
+              Disponible remoto internacional
+            </p>
+          </div>
+        </div>
+
+        <!-- Curva Bézier Inferior con colocho (arriba de los botones para NO tapar teléfono ni correo) -->
+        <div class="relative w-full h-[54px] pointer-events-none z-0 my-1">
+          <svg
+            class="w-full h-full overflow-visible"
+            viewBox="0 0 410 54"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="bezier-path bezier-front-bottom"
+              d="M -18 36 C 65 44, 155 40, 215 22 C 242 14, 258 4, 240 2 C 222 0, 212 20, 244 30 C 282 42, 345 30, 428 18"
+              stroke="#E84E27"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <!-- Cuadrícula 2x2 de Botones + Pie de Contacto -->
+        <div class="reveal-item reveal-4 relative z-10 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- 1. WhatsApp -->
+            <a
+              href="https://wa.me/50363099112?text=Hola%20Diego%2C%20vi%20tu%20tarjeta%20digital%20y%20me%20gustar%C3%ADa%20conversar."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[6px] bg-terracota hover:bg-terracotaDeep text-hueso font-semibold text-[12px] transition-colors"
+            >
+              <!-- Logo WhatsApp -->
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.332 4.988L2 22l5.188-1.359a9.93 9.93 0 0 0 4.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969A9.91 9.91 0 0 0 19.08 4.91 9.904 9.904 0 0 0 12.031 2zm5.822 14.267c-.246.693-1.428 1.326-1.979 1.409-.506.076-1.146.108-1.849-.115-.426-.135-.973-.316-1.674-.619-2.946-1.272-4.87-4.24-5.017-4.436-.147-.196-1.198-1.594-1.198-3.041 0-1.447.759-2.159 1.028-2.453.27-.294.588-.368.784-.368.196 0 .392.002.564.01.181.009.423-.069.662.505.246.588.833 2.035.906 2.182.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.384-.441.515-.147.147-.3.306-.129.6.172.294.762 1.258 1.637 2.038 1.125 1.003 2.073 1.314 2.367 1.461.294.147.466.123.638-.074.172-.196.735-.858.931-1.152.196-.294.392-.245.662-.147.27.098 1.716.809 2.01.956.294.147.49.221.564.343.073.123.073.711-.173 1.404z"/>
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+
+            <!-- 2. LinkedIn -->
+            <a
+              href="https://www.linkedin.com/in/diegojcornejo/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[6px] bg-white/[0.07] hover:bg-white/[0.14] text-hueso font-semibold text-[12px] border border-arena/20 transition-colors"
+            >
+              <!-- Logo LinkedIn -->
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+
+            <!-- 3. Portafolio Web -->
+            <a
+              href="https://diegojosecornejo.myportfolio.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[6px] bg-white/[0.07] hover:bg-white/[0.14] text-hueso font-semibold text-[12px] border border-arena/20 transition-colors"
+            >
+              <!-- Ícono Web -->
+              <svg class="w-4 h-4 shrink-0 text-terracota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span>Portafolio Web</span>
+            </a>
+
+            <!-- 4. Guardar contacto (sin .vcf) -->
+            <button
+              id="download-vcf-btn"
+              type="button"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[6px] bg-hueso hover:bg-arena text-carbon font-semibold text-[12px] transition-colors cursor-pointer"
+            >
+              <!-- Ícono Contacto -->
+              <svg class="w-4 h-4 shrink-0 text-terracota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="22" y1="11" x2="16" y2="11" />
+              </svg>
+              <span>Guardar contacto</span>
+            </button>
+          </div>
+
+          <!-- Pie de contacto: Teléfono izquierda / Correo derecha -->
+          <footer class="pt-1 flex items-center justify-between gap-2 text-[10.5px] font-medium text-arena/85">
+            <a href="tel:+50363099112" class="hover:text-terracota transition-colors whitespace-nowrap">
+              (+503) 6309 9112
+            </a>
+            <a href="mailto:diegojosecornejo@icloud.com" class="hover:text-terracota transition-colors truncate">
+              diegojosecornejo@icloud.com
+            </a>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           REVERSO (Hueso Editorial #F7F5F2)
+           ========================================================= -->
+      <section class="card-face card-back bg-hueso text-carbon sm:rounded-[10px] sm:border sm:border-arena flex flex-col justify-between p-5 pt-4 pb-4 relative">
+
+        <!-- Curva Bézier Superior con colocho (animada al girar) -->
+        <svg
+          class="absolute top-0 left-0 w-full h-[105px] pointer-events-none z-0"
+          viewBox="0 0 410 105"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            class="bezier-path bezier-back-top"
+            d="M -18 42 C 42 12, 92 20, 108 46 C 120 66, 92 80, 84 60 C 76 40, 112 20, 175 38 C 242 56, 325 26, 428 16"
+            stroke="#E84E27"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <!-- Barra superior derecha: Volver al anverso -->
+        <header class="relative z-10 flex items-center justify-end pt-0.5">
+          <button
+            type="button"
+            data-flip-trigger
+            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.03em] text-carbon bg-white hover:bg-carbon hover:text-hueso px-3 py-1.5 rounded-[5px] border border-arena transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span>Volver al anverso</span>
+          </button>
+        </header>
+
+        <!-- Encabezado y 4 Métricas Clave -->
+        <div class="relative z-10 mt-5">
+          <h2 class="font-bold text-[19px] leading-[1.22] tracking-[-0.02em] text-carbon">
+            +7 años de experiencia comunicando con propósito
+          </h2>
+
+          <!-- Grid 2x2 de Métricas -->
+          <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+            <!-- Bloque 1: Tres líneas exactas -->
+            <div class="bg-white p-3 rounded-[6px] border border-arena flex flex-col justify-center">
+              <p class="font-normal text-[10.5px] leading-[1.25] text-carbon">
+                Manejo de
+              </p>
+              <p class="font-bold text-[20px] leading-[1.15] text-terracota my-0.5 whitespace-nowrap">
+                +50k USD
+              </p>
+              <p class="font-normal text-[10.5px] leading-[1.25] text-carbon">
+                en pautas de campañas en medios omnicanal
+              </p>
+            </div>
+
+            <!-- Bloque 2 -->
+            <div class="bg-white p-3 rounded-[6px] border border-arena flex flex-col justify-center">
+              <p class="font-bold text-[16px] leading-[1.15] text-terracota">
+                +Visitas x -Dinero
+              </p>
+              <p class="mt-1.5 font-normal text-[10.5px] leading-[1.3] text-carbon">
+                Performance y conversión a potenciales leads
+              </p>
+            </div>
+
+            <!-- Bloque 3 -->
+            <div class="bg-white p-3 rounded-[6px] border border-arena flex flex-col justify-center">
+              <p class="font-bold text-[20px] leading-[1.1] text-terracota">
+                $300K USD
+              </p>
+              <p class="mt-1.5 font-normal text-[10.5px] leading-[1.3] text-carbon">
+                Presupuesto gestionado en mega-eventos (+10K asistentes)
+              </p>
+            </div>
+
+            <!-- Bloque 4 -->
+            <div class="bg-white p-3 rounded-[6px] border border-arena flex flex-col justify-center">
+              <p class="font-bold text-[20px] leading-[1.1] text-terracota">
+                +100 leads
+              </p>
+              <p class="mt-1.5 font-normal text-[10.5px] leading-[1.3] text-carbon">
+                Cualificados B2B/B2C con trazabilidad en CRM
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque Código QR Naranja -->
+        <div class="relative z-10 bg-white p-3.5 rounded-[8px] border border-arena flex items-center gap-3.5 mt-3">
+          <div id="qr-container" class="w-[82px] h-[82px] shrink-0 bg-hueso p-1.5 rounded-[5px] border border-arena flex items-center justify-center">
+            <!-- QR SVG Terracota (#E84E27) generado por JS -->
+          </div>
+          <div class="min-w-0">
+            <p class="font-bold text-[12px] text-carbon leading-[1.3]">
+              Portafolio Profesional
+            </p>
+            <p class="mt-1 font-normal text-[10.5px] leading-[1.38] text-pizarra">
+              Escanea y conoce a profundidad los proyectos que he participado o liderado
+            </p>
+            <a
+              href="https://diegojosecornejo.myportfolio.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block mt-1 font-semibold text-[10.5px] text-terracotaDeep underline underline-offset-2 truncate max-w-full"
+            >
+              diegojosecornejo.myportfolio.com
+            </a>
+          </div>
+        </div>
+
+        <!-- Curva Bézier Inferior con colocho (arriba del pie para no estorbar la lectura) -->
+        <div class="relative w-full h-[50px] pointer-events-none z-0 my-1">
+          <svg
+            class="w-full h-full overflow-visible"
+            viewBox="0 0 410 50"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="bezier-path bezier-back-bottom"
+              d="M -18 32 C 65 42, 150 38, 210 20 C 236 12, 250 3, 232 2 C 214 1, 206 19, 238 28 C 276 40, 345 28, 428 16"
+              stroke="#E84E27"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <!-- Pie de contacto sin línea gris divisora -->
+        <footer class="relative z-10 flex items-center justify-between gap-2 text-[10.5px] font-medium text-carbon">
+          <a href="tel:+50363099112" class="hover:text-terracota transition-colors whitespace-nowrap">
+            (+503) 6309 9112
+          </a>
+          <a href="mailto:diegojosecornejo@icloud.com" class="hover:text-terracota transition-colors truncate">
+            diegojosecornejo@icloud.com
+          </a>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast de confirmación -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-[6px] bg-carbon text-hueso border border-terracota text-[12px] font-medium opacity-0 pointer-events-none transition-opacity duration-300"
+  >
+    Archivo de contacto descargado
+  </div>
+
+  <script>
+    (function () {
+      const flipper = document.getElementById('card-flipper');
+      const flipTriggers = document.querySelectorAll('[data-flip-trigger]');
+      const replayBtn = document.getElementById('replay-btn');
+      const downloadVcfBtn = document.getElementById('download-vcf-btn');
+      const toast = document.getElementById('toast');
+      const qrContainer = document.getElementById('qr-container');
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2500);
+      }
+
+      // 1. Cambio directo Anverso <-> Reverso (reinicia trazos Bézier sin efecto espejo)
+      function toggleFlip() {
+        if (!flipper) return;
+        const goingToBack = !flipper.classList.contains('is-flipped');
+        flipper.classList.toggle('is-flipped');
+
+        if (goingToBack) {
+          flipper.querySelectorAll('.bezier-back-top, .bezier-back-bottom').forEach((path) => {
+            path.style.animation = 'none';
+            void path.getBoundingClientRect();
+            path.style.animation = '';
+          });
+        }
+      }
+
+      flipTriggers.forEach((btn) => {
+        btn.addEventListener('click', toggleFlip);
+      });
+
+      // 2. Repetir secuencia de apertura
+      if (replayBtn && flipper) {
+        replayBtn.addEventListener('click', () => {
+          if (flipper.classList.contains('is-flipped')) {
+            flipper.classList.remove('is-flipped');
+          }
+          flipper.classList.remove('is-playing');
+          void flipper.offsetWidth;
+          flipper.classList.add('is-playing');
+        });
+      }
+
+      // 3. Descarga directa de vCard (.vcf)
+      function downloadVCard() {
+        const vcardLines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Cornejo;Diego;;;',
+          'FN:Diego Cornejo',
+          'TITLE:Estratega de Comunicaciones, Marca & Growth',
+          'TEL;TYPE=CELL,VOICE:+50363099112',
+          'EMAIL;TYPE=PREF,INTERNET:diegojosecornejo@icloud.com',
+          'URL:https://diegojosecornejo.myportfolio.com/',
+          'X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/diegojcornejo/',
+          'ADR;TYPE=WORK:;;San Salvador;;;El Salvador',
+          'NOTE:Storytelling enfocado a resultados comerciales. Estrategia multiplataforma, direccion creativa y adquisicion B2B/B2C.',
+          'END:VCARD'
+        ].join('\r\n');
+
+        const blob = new Blob([vcardLines], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Diego_Cornejo.vcf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Contacto de Diego Cornejo listo para guardar');
+      }
+
+      if (downloadVcfBtn) {
+        downloadVcfBtn.addEventListener('click', downloadVCard);
+      }
+
+      // 4. Código QR en SVG Terracota Coral (#E84E27)
+      function renderBrandQR() {
+        if (!qrContainer) return;
+        const size = 21;
+        const matrix = [
+          [1,1,1,1,1,1,1,0,1,0,1,1,0,0,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,1,0,0,1,0,1,1,0,1,0,0,0,0,0,1],
+          [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,0,1,1,1,0,1],
+          [1,0,1,1,1,0,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1],
+          [1,0,1,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,1,0,1],
+          [1,0,0,0,0,0,1,0,1,1,0,0,1,0,1,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,1,1,1],
+          [0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,0],
+          [1,1,0,1,1,1,1,1,0,1,0,1,0,1,1,0,1,1,0,1,0],
+          [0,1,1,0,0,1,0,0,1,0,1,1,1,0,0,1,0,0,1,0,1],
+          [1,0,1,1,1,0,1,1,0,1,0,0,1,1,1,0,1,1,0,1,1],
+          [0,1,0,0,1,1,0,0,1,1,1,0,0,1,0,1,0,0,1,0,0],
+          [1,1,1,0,1,0,1,1,0,0,1,1,1,0,1,1,1,0,1,1,1],
+          [0,0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,1,0,1,0,0],
+          [1,1,1,1,1,1,1,0,0,1,0,1,0,1,1,1,0,1,0,1,1],
+          [1,0,0,0,0,0,1,0,1,1,1,0,1,0,0,1,1,0,1,0,0],
+          [1,0,1,1,1,0,1,0,0,0,1,1,0,1,1,0,1,1,0,1,1],
+          [1,0,1,1,1,0,1,0,1,1,0,0,1,0,1,1,0,0,1,0,1],
+          [1,0,1,1,1,0,1,0,1,0,1,1,0,1,0,0,1,1,0,1,0],
+          [1,0,0,0,0,0,1,0,0,1,0,1,1,0,1,1,0,0,1,0,1],
+          [1,1,1,1,1,1,1,0,1,0,1,0,1,1,0,1,1,1,0,1,1]
+        ];
+
+        let rects = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (matrix[r][c] === 1) {
+              rects += `<rect x="${c}" y="${r}" width="0.92" height="0.92" rx="0.2" fill="#E84E27" />`;
+            }
+          }
+        }
+
+        qrContainer.innerHTML = `
+          <svg viewBox="0 0 ${size} ${size}" class="w-full h-full" role="img" aria-label="Código QR al portafolio de Diego Cornejo">
+            ${rects}
+          </svg>
+        `;
+      }
+
+      renderBrandQR();
+    })();
+  </script>
+</body>
+</html>
